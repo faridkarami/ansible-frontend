@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ this_post_desc }}">
+    <title>{{ this_post_title }}</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Glow Effects in Background -->
+    <div class="blob"></div>
+    <div class="blob2"></div>
+
+    <div class="main-wrapper">
+        <article class="glass-card">
+            <div class="badge">Blog Post</div>
+            <h1>{{ this_post_title }}</h1>
+            
+            <div class="image-container" style="--bg-img: url('{{ this_post_image }}')">
+                <img src="{{ this_post_image }}" alt="{{ this_post_title }}">
+            </div>
+
+            <div class="article-body">
+                <p>{{ this_post_desc }}</p>
+            </div>
+
+            <div class="footer-actions">
+                <button onclick="window.history.back()" class="neon-btn">Back</button>
+            </div>
+        </article>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

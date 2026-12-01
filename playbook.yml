@@ -1,0 +1,64 @@
+---
+- name: Generate Blog
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    output_path: "./dist"
+    content_path: "./content"
+
+  tasks:
+    - name: Create output folders
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - "{{ output_path }}"
+        - "{{ output_path }}/assets"
+
+    - name: Find post folders
+      find:
+        paths: "{{ content_path }}"
+        file_type: directory
+      register: post_dirs
+
+    - name: Build posts data
+      set_fact:
+        blog_posts: "{{ blog_posts | default([]) + [ {
+          'slug': item.path | basename,
+          'title': lookup('file', item.path + '/title.txt') | trim,
+          'desc': lookup('file', item.path + '/desc.txt') | trim,
+          'image': 'assets/' ~ (item.path | basename) ~ '.jpg'
+        } ] }}"
+      loop: "{{ post_dirs.files }}"
+
+    - name: Copy images
+      copy:
+        src: "{{ item.path }}/image.jpg"
+        dest: "{{ output_path }}/assets/{{ item.path | basename }}.jpg"
+      loop: "{{ post_dirs.files }}"
+
+    - name: Render individual post pages
+      template:
+        src: templates/details.html.txt
+        dest: "{{ output_path }}/{{ item.slug }}.html"
+      vars:
+        this_post_title: "{{ item.title }}"
+        this_post_desc: "{{ item.desc }}"
+        this_post_image: "{{ item.image }}"
+      loop: "{{ blog_posts }}"
+
+    - name: Render blog index page
+      template:
+        src: templates/index.html.txt
+        dest: "{{ output_path }}/index.html"
+
+    - name: Render CSS and JS
+      template:
+        src: "templates/{{ item.src }}"
+        dest: "{{ output_path }}/{{ item.dest }}"
+      loop:
+        - { src: 'style.css.txt', dest: 'style.css' }
+        - { src: 'script.js.txt', dest: 'script.js' }
